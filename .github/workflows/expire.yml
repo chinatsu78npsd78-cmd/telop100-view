@@ -1,0 +1,20 @@
+name: Remove expired preview release
+on:
+  schedule:
+    - cron: '4,34 15,16 19 1 *'
+    - cron: '21 1 20,21 1 *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ $(date -u +%Y%m%d%H%M) > 202701191459 ]]; then
+            if gh release view preview -R "$GITHUB_REPOSITORY"; then
+              gh release delete preview -R "$GITHUB_REPOSITORY" --yes
+            fi
+          fi
